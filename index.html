@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RealRP — Vivi la Tua Storia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Oxanium', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ═══════════════════════════════ CSS VARIABLES */
+    :root {
+      --purple:   #a855f7;
+      --fuchsia:  #e879f9;
+      --electric: #818cf8;
+      --bg:       #08080a;
+      --bg2:      #0e0e12;
+      --border:   rgba(168,85,247,.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: #e4e4e7;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE ───────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: .5;
+    }
+
+    /* ─── GRADIENT TEXT ───────────────────────── */
+    .gt-purple {
+      background: linear-gradient(135deg, #f0abfc 0%, #a855f7 45%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .gt-warm {
+      background: linear-gradient(90deg, #a855f7, #e879f9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .gt-cool {
+      background: linear-gradient(90deg, #818cf8, #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ─── GLOW ────────────────────────────────── */
+    .text-glow { text-shadow: 0 0 22px rgba(168,85,247,.6), 0 0 50px rgba(168,85,247,.25); }
+
+    /* ─── NAVBAR ──────────────────────────────── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(8,8,10,.72);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── HERO ────────────────────────────────── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 90% 65% at 50% -5%, rgba(168,85,247,.22) 0%, transparent 68%),
+        radial-gradient(ellipse 55% 45% at 88% 55%, rgba(232,121,249,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 5% 80%, rgba(129,140,248,.08) 0%, transparent 60%),
+        var(--bg);
+    }
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(168,85,247,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168,85,247,.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ─── BADGE LIVE ──────────────────────────── */
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: .7; }
+      70%  { transform: scale(1.7); opacity: 0; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .live-dot { position: relative; display: inline-flex; align-items:center; justify-content:center; width: 10px; height: 10px; }
+    .live-dot::before {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: #22c55e;
+      animation: pulse-ring 1.9s ease-out infinite;
+    }
+    .live-dot::after {
+      content: ''; position: relative; display: inline-block;
+      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+    }
+
+    /* ─── STATS STRIP ─────────────────────────── */
+    .stats-strip {
+      background: linear-gradient(90deg, rgba(168,85,247,.07) 0%, rgba(232,121,249,.05) 50%, rgba(129,140,248,.07) 100%);
+      border-top: 1px solid rgba(168,85,247,.18);
+      border-bottom: 1px solid rgba(168,85,247,.18);
+    }
+
+    /* ─── DIVIDER ─────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(168,85,247,.35), transparent);
+    }
+
+    /* ─── FEATURE CARDS ───────────────────────── */
+    .f-card {
+      background: linear-gradient(145deg, rgba(22,22,28,.95), rgba(13,13,17,.95));
+      border: 1px solid var(--border);
+      transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+    }
+    .f-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(168,85,247,.5);
+      box-shadow: 0 24px 70px rgba(168,85,247,.14);
+    }
+    .f-icon {
+      background: linear-gradient(135deg, rgba(168,85,247,.2), rgba(232,121,249,.1));
+      border: 1px solid rgba(168,85,247,.28);
+    }
+
+    /* ─── GALLERY ─────────────────────────────── */
+    .gallery-item {
+      overflow: hidden; position: relative; border-radius: 1rem;
+      border: 1px solid rgba(168,85,247,.14); cursor: pointer;
+    }
+    .gallery-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .55s cubic-bezier(.4,0,.2,1), filter .55s ease;
+      filter: brightness(.82) saturate(1.1);
+    }
+    .gallery-item:hover img {
+      transform: scale(1.06);
+      filter: brightness(1) saturate(1.3);
+    }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,8,10,.88) 0%, rgba(8,8,10,.1) 55%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.25rem 1.25rem;
+      transition: background .4s ease;
+    }
+    .gallery-item:hover .gallery-overlay {
+      background: linear-gradient(to top, rgba(70,15,130,.75) 0%, rgba(20,10,40,.3) 55%, transparent 100%);
+    }
+    .gallery-tag {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: rgba(168,85,247,.25); backdrop-filter: blur(8px);
+      border: 1px solid rgba(168,85,247,.4); border-radius: 6px;
+      padding: .25rem .65rem;
+      font-size: .7rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .08em; color: #e9d5ff; font-family: 'Oxanium', sans-serif;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .35s ease, transform .35s ease;
+      margin-bottom: .5rem; align-self: flex-start;
+    }
+    .gallery-item:hover .gallery-tag { opacity: 1; transform: translateY(0); }
+    .gallery-title {
+      font-family: 'Oxanium', sans-serif;
+      font-weight: 700; font-size: 1.05rem; color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,.8);
+    }
+    .gallery-sub { font-size: .73rem; color: rgba(220,200,255,.6); margin-top: .15rem; }
+
+    /* Bento layout */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 260px 200px;
+      gap: .9rem;
+    }
+    .gallery-grid .g1 { grid-column: 1 / 2; grid-row: 1 / 3; }
+    .gallery-grid .g2 { grid-column: 2 / 3; grid-row: 1 / 2; }
+    .gallery-grid .g3 { grid-column: 3 / 4; grid-row: 1 / 2; }
+    .gallery-grid .g4 { grid-column: 2 / 4; grid-row: 2 / 3; }
+
+    @media (max-width: 768px) {
+      .gallery-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 180px 180px 200px;
+      }
+      .gallery-grid .g1 { grid-column: 1 / 3; grid-row: 1 / 2; }
+      .gallery-grid .g2 { grid-column: 1 / 2; grid-row: 2 / 3; }
+      .gallery-grid .g3 { grid-column: 2 / 3; grid-row: 2 / 3; }
+      .gallery-grid .g4 { grid-column: 1 / 3; grid-row: 3 / 4; }
+    }
+
+    /* ─── FACTION BADGES ──────────────────────── */
+    .faction-badge {
+      background: rgba(168,85,247,.1);
+      border: 1px solid rgba(168,85,247,.25);
+      transition: background .25s, border-color .25s, transform .25s;
+    }
+    .faction-badge:hover {
+      background: rgba(168,85,247,.22);
+      border-color: rgba(168,85,247,.6);
+      transform: scale(1.04);
+    }
+
+    /* ─── BANDI BOX ───────────────────────────── */
+    .bandi-box {
+      background: linear-gradient(135deg, rgba(168,85,247,.11) 0%, rgba(232,121,249,.07) 100%);
+      border: 1px solid rgba(168,85,247,.32);
+      position: relative; overflow: hidden;
+    }
+    .bandi-box::before {
+      content: ''; position: absolute; top: -50px; right: -50px;
+      width: 240px; height: 240px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(168,85,247,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ─── STAFF CARDS ─────────────────────────── */
+    .staff-card {
+      background: linear-gradient(160deg, rgba(22,22,28,.95), rgba(13,13,17,.95));
+      border: 1px solid var(--border);
+      transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+      text-align: center; padding: 2.5rem 1.5rem 2rem;
+    }
+    .staff-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(168,85,247,.45);
+      box-shadow: 0 20px 55px rgba(168,85,247,.12);
+    }
+    .staff-avatar {
+      width: 88px; height: 88px; border-radius: 50%;
+      margin: 0 auto 1.25rem;
+      border: 2px solid rgba(168,85,247,.45);
+      box-shadow: 0 0 0 4px rgba(168,85,247,.08), 0 0 22px rgba(168,85,247,.2);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(168,85,247,.2), rgba(232,121,249,.1));
+      position: relative;
+    }
+    @keyframes ring-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .staff-avatar::before {
+      content: '';
+      position: absolute; inset: -3px; border-radius: 50%;
+      background: conic-gradient(transparent 60%, rgba(168,85,247,.6) 80%, transparent 100%);
+      animation: ring-spin 3s linear infinite;
+      pointer-events: none;
+    }
+
+    /* ─── FAQ / ACCORDION ─────────────────────── */
+    .faq-item {
+      border: 1px solid var(--border); border-radius: .75rem;
+      overflow: hidden; background: rgba(14,14,18,.8);
+      transition: border-color .25s;
+    }
+    .faq-item.open { border-color: rgba(168,85,247,.4); }
+    .faq-trigger {
+      width: 100%; text-align: left; padding: 1.25rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: transparent; border: none; cursor: pointer; color: #e4e4e7;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+      transition: color .2s;
+    }
+    .faq-trigger:hover { color: #d8b4fe; }
+    .faq-trigger .faq-icon {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid rgba(168,85,247,.3);
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(168,85,247,.08);
+      transition: transform .3s ease, background .3s;
+    }
+    .faq-item.open .faq-trigger .faq-icon {
+      transform: rotate(45deg);
+      background: rgba(168,85,247,.2);
+    }
+    .faq-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1), padding .35s ease;
+      padding: 0 1.5rem;
+    }
+    .faq-body.open { max-height: 400px; padding: 0 1.5rem 1.25rem; }
+    .faq-body p { color: #a1a1aa; font-size: .9rem; line-height: 1.75; }
+
+    /* ─── BUTTONS ─────────────────────────────── */
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      border: 1px solid rgba(168,85,247,.5);
+      box-shadow: 0 0 22px rgba(168,85,247,.28);
+      transition: transform .2s, box-shadow .2s, filter .2s;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 38px rgba(168,85,247,.52);
+      filter: brightness(1.1);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(168,85,247,.4);
+      transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: rgba(168,85,247,.1);
+      border-color: rgba(168,85,247,.75);
+      box-shadow: 0 0 22px rgba(168,85,247,.2);
+    }
+    .btn-discord {
+      background: #5865F2;
+      transition: transform .2s, filter .2s, box-shadow .2s;
+    }
+    .btn-discord:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      box-shadow: 0 6px 26px rgba(88,101,242,.42);
+    }
+
+    /* ─── SCROLL REVEAL ───────────────────────── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+    .revealed { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: .1s; }
+    .delay-2 { transition-delay: .2s; }
+    .delay-3 { transition-delay: .3s; }
+    .delay-4 { transition-delay: .4s; }
+
+    /* ─── MOBILE MENU ─────────────────────────── */
+    #mobile-menu { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s ease, opacity .3s ease; }
+    #mobile-menu.open { max-height: 380px; opacity: 1; }
+
+    /* ─── FOOTER ──────────────────────────────── */
+    footer { border-top: 1px solid rgba(168,85,247,.13); }
+
+    /* ─── SECTION LABEL ───────────────────────── */
+    .section-label {
+      display: inline-block;
+      font-family: 'Oxanium', sans-serif;
+      font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: #c084fc;
+      border: 1px solid rgba(168,85,247,.3);
+      background: rgba(168,85,247,.08);
+      padding: .3rem .85rem; border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ NAVBAR -->
+<nav class="navbar">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <a href="#" class="flex items-center gap-3 select-none">
+        <img src="https://media.discordapp.net/attachments/1504097305366626415/1504097476188180500/lognorealrp.png?ex=6a0da86f&is=6a0c56ef&hm=75154e84e87706c951f1eafe07b2a74f2f09ee7a98c34eac3ff2fa1de1ed854d&=&format=webp&quality=lossless&width=1944&height=1944" alt="RealRP Logo" class="h-9 w-auto object-contain">
+        <span class="font-display font-black text-2xl tracking-widest gt-purple text-glow">REAL<span class="text-white">RP</span></span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7">
+        <a href="#gallery"   class="text-zinc-400 hover:text-white transition-colors text-sm font-medium tracking-wide">Gallery</a>
+        <a href="#features"  class="text-zinc-400 hover:text-white transition-colors text-sm font-medium tracking-wide">Caratteristiche</a>
+        <a href="#factions"  class="text-zinc-400 hover:text-white transition-colors text-sm font-medium tracking-wide">Fazioni</a>
+        <a href="#team"      class="text-zinc-400 hover:text-white transition-colors text-sm font-medium tracking-wide">Team</a>
+        <a href="#faq"       class="text-zinc-400 hover:text-white transition-colors text-sm font-medium tracking-wide">FAQ</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!--==========================================================
+            NAVBAR: Link invito Discord principale
+            Sostituisci https://discord.gg/FF7HbtXZ7k con es. https://discord.gg/XXXXXXX
+        ===========================================================-->
+        <a href="https://discord.gg/FF7HbtXZ7k" target="_blank" rel="noopener"
+           class="btn-discord hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white font-semibold text-sm">
+          <i class="fab fa-discord"></i> Entra nel Discord
+        </a>
+        <button id="hamburger" class="md:hidden text-zinc-400 hover:text-white p-2 transition-colors">
+          <i class="fas fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu">
+      <div class="pb-4 flex flex-col gap-2 pt-2 border-t border-zinc-800/60">
+        <a href="#gallery"  class="text-zinc-300 hover:text-white py-2 px-1 transition-colors text-sm font-medium">Gallery</a>
+        <a href="#features" class="text-zinc-300 hover:text-white py-2 px-1 transition-colors text-sm font-medium">Caratteristiche</a>
+        <a href="#factions" class="text-zinc-300 hover:text-white py-2 px-1 transition-colors text-sm font-medium">Fazioni</a>
+        <a href="#team"     class="text-zinc-300 hover:text-white py-2 px-1 transition-colors text-sm font-medium">Team</a>
+        <a href="#faq"      class="text-zinc-300 hover:text-white py-2 px-1 transition-colors text-sm font-medium">FAQ</a>
+        <!--==========================================================
+            MOBILE: Link invito Discord
+        ===========================================================-->
+        <a href="https://discord.gg/FF7HbtXZ7k" target="_blank" rel="noopener"
+           class="btn-discord inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-white font-semibold text-sm mt-2">
+          <i class="fab fa-discord"></i> Entra nel Discord
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════ HERO -->
+<section class="hero-bg hero-grid relative min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20 pb-14 overflow-hidden">
+
+  <div class="pointer-events-none absolute inset-0">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-10"
+         style="background: radial-gradient(circle, #a855f7 0%, transparent 65%); filter: blur(80px);"></div>
+  </div>
+
+  <!-- Live badge -->
+  <div class="reveal mb-8 inline-flex items-center gap-2.5 bg-zinc-900/80 border border-zinc-700/70 rounded-full px-4 py-2 text-sm font-medium text-zinc-300 shadow-lg backdrop-blur-sm">
+    <span class="live-dot"></span>
+    Server Attivo &mdash; Connettiti Ora
+  </div>
+
+  <div class="flex justify-center mb-4 reveal">
+    <img src="https://media.discordapp.net/attachments/1504097305366626415/1504097476188180500/lognorealrp.png?ex=6a0da86f&is=6a0c56ef&hm=75154e84e87706c951f1eafe07b2a74f2f09ee7a98c34eac3ff2fa1de1ed854d&=&format=webp&quality=lossless&width=1944&height=1944" alt="RealRP Logo Grande" class="h-32 md:h-44 w-auto object-contain drop-shadow-[0_0_35px_rgba(168,85,247,0.5)] animate-pulse">
+  </div>
+
+  <h1 class="reveal font-display font-black leading-none tracking-tight mb-6" style="font-size: clamp(3rem, 10vw, 6.5rem);">
+    <span class="gt-purple">LA TUA STORIA</span><br/>
+    <span class="text-white">INIZIA QUI.</span>
+  </h1>
+
+  <p class="reveal delay-1 max-w-2xl text-zinc-400 leading-relaxed mb-10" style="font-size: clamp(.95rem, 2vw, 1.15rem);">
+    RealRP è il server GTA V&nbsp;/&nbsp;FiveM dove il realismo non è un'opzione&nbsp;— è la regola.<br/>
+    Economia autentica, script esclusivi, <span class="text-zinc-200 font-medium">zero pay-to-win.</span><br/>
+    Ogni scelta conta. Ogni azione ha conseguenze.
+  </p>
+
+  <div class="reveal delay-2 flex flex-col sm:flex-row items-center gap-4">
+    <!--==========================================================
+        HERO: Bottone principale — Link invito Discord
+    ===========================================================-->
+    <a href="https://discord.gg/FF7HbtXZ7k" target="_blank" rel="noopener"
+       class="btn-primary inline-flex items-center gap-3 px-8 py-4 rounded-xl text-white font-display font-bold text-lg tracking-wide">
+      <i class="fab fa-discord text-xl"></i>
+      Inizia l'Avventura
+    </a>
+    <!--==========================================================
+        HERO: Bottone donazioni — Link al canale ticket donazioni Discord
+        Sostituisci https://discord.com/channels/1396149371468251236/1499343375965360178 con il link diretto al canale
+    ===========================================================-->
+    <a href="https://discord.com/channels/1396149371468251236/1499343375965360178" target="_blank" rel="noopener"
+       class="btn-secondary inline-flex items-center gap-3 px-7 py-4 rounded-xl text-purple-300 font-semibold text-base">
+      <i class="fas fa-heart text-fuchsia-400"></i>
+      Supportaci — Apri un Ticket
+    </a>
+  </div>
+
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 opacity-30 animate-bounce">
+    <span class="text-xs text-zinc-500 tracking-widest uppercase">Scopri</span>
+    <i class="fas fa-chevron-down text-zinc-500 text-sm"></i>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ STATS STRIP -->
+<section class="stats-strip py-7 px-4">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+    <div class="reveal flex flex-col items-center gap-1">
+      <span class="font-display font-black text-3xl sm:text-4xl gt-purple">500+</span>
+      <span class="text-zinc-500 text-xs uppercase tracking-widest">Player Registrati</span>
+    </div>
+    <div class="reveal delay-1 flex flex-col items-center gap-1">
+      <span class="font-display font-black text-3xl sm:text-4xl gt-warm">12+</span>
+      <span class="text-zinc-500 text-xs uppercase tracking-widest">Fazioni Attive</span>
+    </div>
+    <div class="reveal delay-2 flex flex-col items-center gap-1">
+      <span class="font-display font-black text-3xl sm:text-4xl gt-cool">80+</span>
+      <span class="text-zinc-500 text-xs uppercase tracking-widest">Script Esclusivi</span>
+    </div>
+    <div class="reveal delay-3 flex flex-col items-center gap-1">
+      <span class="font-display font-black text-3xl sm:text-4xl gt-purple">24/7</span>
+      <span class="text-zinc-500 text-xs uppercase tracking-widest">Staff Attivo</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ GALLERY -->
+<section id="gallery" class="py-24 sm:py-32 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-14 reveal">
+      <span class="section-label"><i class="fas fa-camera mr-1.5"></i>Scatti dal Server</span>
+      <h2 class="font-display font-black text-4xl sm:text-5xl text-white mb-4">
+        Il mondo di <span class="gt-purple">RealRP</span>
+      </h2>
+      <p class="text-zinc-500 max-w-xl mx-auto text-base">Ogni frame racconta una storia. Ogni storia è reale.</p>
+    </div>
+
+    <div class="gallery-grid reveal">
+
+      <!--==========================================================
+          IMMAGINE 1 — Box grande a sinistra (occupa tutta l'altezza)
+          Per sostituire: cambia src con "img/polizia.jpg"
+          (o qualsiasi percorso relativo/assoluto alla tua immagine)
+          Modifica anche gallery-tag, gallery-title, gallery-sub
+      ===========================================================-->
+      <div class="gallery-item g1">
+        <img
+          src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80"
+          alt="Pattugliamento LSPD"
+          loading="lazy"
+        />
+        <div class="gallery-overlay">
+          <span class="gallery-tag"><i class="fas fa-shield-halved text-xs"></i> Forze dell'Ordine</span>
+          <p class="gallery-title">Pattugliamenti LSPD</p>
+          <p class="gallery-sub">Ordine e giustizia per le strade di Los Santos</p>
+        </div>
+      </div>
+
+      <!--==========================================================
+          IMMAGINE 2 — Box in alto al centro
+          Per sostituire: cambia src con "img/rapina.jpg"
+      ===========================================================-->
+      <div class="gallery-item g2">
+        <img
+          src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80"
+          alt="Rapine in corso"
+          loading="lazy"
+        />
+        <div class="gallery-overlay">
+          <span class="gallery-tag"><i class="fas fa-skull text-xs"></i> Crimine</span>
+          <p class="gallery-title">Rapine in Corso</p>
+          <p class="gallery-sub">Il lato oscuro di Los Santos</p>
+        </div>
+      </div>
+
+      <!--==========================================================
+          IMMAGINE 3 — Box in alto a destra
+          Per sostituire: cambia src con "img/tuning.jpg"
+      ===========================================================-->
+      <div class="gallery-item g3">
+        <img
+          src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=800&q=80"
+          alt="Raduni Tuning"
+          loading="lazy"
+        />
+        <div class="gallery-overlay">
+          <span class="gallery-tag"><i class="fas fa-car text-xs"></i> Lifestyle</span>
+          <p class="gallery-title">Raduni Tuning</p>
+          <p class="gallery-sub">Cultura automobilistica underground</p>
+        </div>
+      </div>
+
+      <!--==========================================================
+          IMMAGINE 4 — Box largo in basso (occupa 2 colonne)
+          Per sostituire: cambia src con "img/evento.jpg"
+      ===========================================================-->
+      <div class="gallery-item g4">
+        <img
+          src="https://images.unsplash.com/photo-1580234811497-9df7fd2f357e?auto=format&fit=crop&w=1200&q=80"
+          alt="Evento Live"
+          loading="lazy"
+        />
+        <div class="gallery-overlay">
+          <span class="gallery-tag"><i class="fas fa-star text-xs"></i> Evento Live</span>
+          <p class="gallery-title">Grandi eventi narrativi</p>
+          <p class="gallery-sub">Staff-driven roleplay events che cambiano le sorti del server</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-6xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════════ FEATURES -->
+<section id="features" class="py-24 sm:py-32 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="section-label"><i class="fas fa-bolt mr-1.5"></i>Perché RealRP?</span>
+      <h2 class="font-display font-black text-4xl sm:text-5xl text-white mb-4">
+        Un'esperienza <span class="gt-purple">senza compromessi</span>
+      </h2>
+      <p class="text-zinc-500 max-w-xl mx-auto text-base">Costruito da appassionati, per appassionati. Ogni dettaglio pensato per rendere ogni sessione indimenticabile.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+
+      <div class="f-card reveal rounded-2xl p-8 flex flex-col gap-5">
+        <div class="f-icon w-14 h-14 rounded-xl flex items-center justify-center">
+          <i class="fas fa-city text-purple-400 text-2xl"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Immersione & Realismo</h3>
+          <p class="text-zinc-500 text-sm leading-relaxed">Animazioni avanzate, identità e documenti, meteo dinamico, ciclo giorno/notte. Ogni dettaglio è costruito per farti dimenticare che stai giocando.</p>
+        </div>
+        <ul class="flex flex-col gap-2 mt-auto">
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-purple-500 text-xs"></i> Whitelist con colloquio</li>
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-purple-500 text-xs"></i> Sistema identità e documenti</li>
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-purple-500 text-xs"></i> Lore e eventi narrativi live</li>
+        </ul>
+      </div>
+
+      <div class="f-card reveal delay-1 rounded-2xl p-8 flex flex-col gap-5">
+        <div class="f-icon w-14 h-14 rounded-xl flex items-center justify-center">
+          <i class="fas fa-chart-line text-fuchsia-400 text-2xl"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Economia Reale</h3>
+          <p class="text-zinc-500 text-sm leading-relaxed">Nessun vantaggio acquistabile. Il mercato di RealRP è mosso esclusivamente dai giocatori: lavori, criminalità, investimenti. Il tuo successo dipende solo da te.</p>
+        </div>
+        <ul class="flex flex-col gap-2 mt-auto">
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-fuchsia-500 text-xs"></i> Zero pay-to-win</li>
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-fuchsia-500 text-xs"></i> Mercato player-driven</li>
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-fuchsia-500 text-xs"></i> Imprese e proprietà acquistabili</li>
+        </ul>
+      </div>
+
+      <div class="f-card reveal delay-2 rounded-2xl p-8 flex flex-col gap-5">
+        <div class="f-icon w-14 h-14 rounded-xl flex items-center justify-center">
+          <i class="fas fa-headset text-indigo-400 text-2xl"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Staff & Supporto 24/7</h3>
+          <p class="text-zinc-500 text-sm leading-relaxed">Il nostro team è composto da persone appassionate, reperibili via ticket Discord in qualsiasi momento. Ogni segnalazione è presa sul serio, ogni problema risolto.</p>
+        </div>
+        <ul class="flex flex-col gap-2 mt-auto">
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-indigo-500 text-xs"></i> Ticket Discord sempre attivi</li>
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-indigo-500 text-xs"></i> Staff selezionato con cura</li>
+          <li class="flex items-center gap-2 text-zinc-400 text-sm"><i class="fas fa-check-circle text-indigo-500 text-xs"></i> Regolamento chiaro ed equo</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-6xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════════ FACTIONS -->
+<section id="factions" class="py-24 sm:py-32 px-4 relative overflow-hidden">
+
+  <div class="pointer-events-none absolute -right-48 top-1/4 w-96 h-96 rounded-full opacity-10"
+       style="background: radial-gradient(circle, #a855f7, transparent 70%); filter: blur(70px);"></div>
+  <div class="pointer-events-none absolute -left-32 bottom-1/4 w-72 h-72 rounded-full"
+       style="background: radial-gradient(circle, #818cf8, transparent 70%); filter: blur(70px); opacity:.06;"></div>
+
+  <div class="max-w-7xl mx-auto relative z-10">
+
+    <div class="text-center mb-16 reveal">
+      <span class="section-label"><i class="fas fa-people-group mr-1.5"></i>Organizzazione</span>
+      <h2 class="font-display font-black text-4xl sm:text-5xl text-white mb-4">
+        Fazioni & <span class="gt-purple">Candidature</span>
+      </h2>
+      <p class="text-zinc-500 max-w-2xl mx-auto text-base">Dal lato della legge o nell'ombra della criminalità, ogni ruolo richiede dedizione. Le fazioni sono il cuore pulsante di RealRP.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+
+      <!-- Faction Badges -->
+      <div class="reveal">
+        <h3 class="font-display font-bold text-xl text-zinc-300 mb-6 flex items-center gap-2">
+          <i class="fas fa-shield-halved text-purple-500"></i> Fazioni Principali
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="faction-badge rounded-xl p-4 flex items-center gap-4 cursor-default">
+            <div class="w-10 h-10 rounded-lg bg-blue-900/40 border border-blue-700/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-shield text-blue-400"></i></div>
+            <div><p class="font-semibold text-white text-sm">Polizia (LSPD)</p><p class="text-zinc-500 text-xs">Ordine e Giustizia</p></div>
+          </div>
+          <div class="faction-badge rounded-xl p-4 flex items-center gap-4 cursor-default">
+            <div class="w-10 h-10 rounded-lg bg-red-900/40 border border-red-700/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-skull text-red-400"></i></div>
+            <div><p class="font-semibold text-white text-sm">Criminalità Organizzata</p><p class="text-zinc-500 text-xs">Potere nell'ombra</p></div>
+          </div>
+          <div class="faction-badge rounded-xl p-4 flex items-center gap-4 cursor-default">
+            <div class="w-10 h-10 rounded-lg bg-orange-900/40 border border-orange-700/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-ambulance text-orange-400"></i></div>
+            <div><p class="font-semibold text-white text-sm">EMS — Emergenze</p><p class="text-zinc-500 text-xs">Vita o morte</p></div>
+          </div>
+          <div class="faction-badge rounded-xl p-4 flex items-center gap-4 cursor-default">
+            <div class="w-10 h-10 rounded-lg bg-purple-900/40 border border-purple-700/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-gavel text-purple-400"></i></div>
+            <div><p class="font-semibold text-white text-sm">Magistratura</p><p class="text-zinc-500 text-xs">Legge e Tribunale</p></div>
+          </div>
+          <div class="faction-badge rounded-xl p-4 flex items-center gap-4 cursor-default">
+            <div class="w-10 h-10 rounded-lg bg-green-900/40 border border-green-700/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-briefcase text-green-400"></i></div>
+            <div><p class="font-semibold text-white text-sm">Imprenditori Civili</p><p class="text-zinc-500 text-xs">Economia e Commercio</p></div>
+          </div>
+          <div class="faction-badge rounded-xl p-4 flex items-center gap-4 cursor-default">
+            <div class="w-10 h-10 rounded-lg bg-yellow-900/40 border border-yellow-700/40 flex items-center justify-center flex-shrink-0"><i class="fas fa-newspaper text-yellow-400"></i></div>
+            <div><p class="font-semibold text-white text-sm">Giornalisti & Media</p><p class="text-zinc-500 text-xs">Informazione in gioco</p></div>
+          </div>
+        </div>
+        <p class="text-zinc-700 text-xs mt-4 italic">…e molte altre fazioni attive e in espansione.</p>
+      </div>
+
+      <!-- Bandi Box -->
+      <div class="reveal delay-1">
+        <div class="bandi-box rounded-2xl p-8 sm:p-10">
+          <div class="flex items-start gap-4 mb-6">
+            <div class="w-12 h-12 rounded-xl bg-purple-900/50 border border-purple-600/40 flex items-center justify-center flex-shrink-0">
+              <i class="fas fa-bullhorn text-purple-300 text-lg"></i>
+            </div>
+            <div>
+              <span class="inline-block bg-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-purple-500/30 mb-2">Bandi Aperti</span>
+              <h3 class="font-display font-extrabold text-2xl text-white">Provini & Whitelist</h3>
+            </div>
+          </div>
+          <p class="text-zinc-400 text-sm leading-relaxed mb-6">
+            Vuoi entrare in una fazione? Candidarti come staff? Tutto avviene tramite <strong class="text-purple-300">ticket su Discord</strong>. Processo semplice, trasparente e gestito dal team in tempi rapidi.
+          </p>
+          <ul class="flex flex-col gap-3 mb-8">
+            <li class="flex items-start gap-3 text-zinc-400 text-sm">
+              <i class="fas fa-chevron-right text-purple-400 text-xs mt-1 flex-shrink-0"></i>
+              <span><strong class="text-zinc-200">Whitelist Giocatore:</strong> Colloquio di ambientazione via ticket per accedere al server.</span>
+            </li>
+            <li class="flex items-start gap-3 text-zinc-400 text-sm">
+              <i class="fas fa-chevron-right text-purple-400 text-xs mt-1 flex-shrink-0"></i>
+              <span><strong class="text-zinc-200">Candidatura Fazione:</strong> Compila il modulo allegato al ticket della fazione che ti interessa.</span>
+            </li>
+            <li class="flex items-start gap-3 text-zinc-400 text-sm">
+              <i class="fas fa-chevron-right text-purple-400 text-xs mt-1 flex-shrink-0"></i>
+              <span><strong class="text-zinc-200">Staff Trial:</strong> Periodicamente apriamo selezioni per moderatori e admin.</span>
+            </li>
+          </ul>
+          <!--==========================================================
+              FAZIONI: Bottone ticket candidatura
+              Sostituisci #LINK_TICKET_CANDIDATURA con il link diretto
+          ===========================================================-->
+          <a href="#LINK_TICKET_CANDIDATURA" target="_blank" rel="noopener"
+             class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-3.5 rounded-xl text-white font-display font-bold text-base">
+            <i class="fab fa-discord text-lg"></i>
+            Apri un Ticket Candidatura
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-6xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════════ TEAM -->
+<section id="team" class="py-24 sm:py-32 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="section-label"><i class="fas fa-user-shield mr-1.5"></i>Management</span>
+      <h2 class="font-display font-black text-4xl sm:text-5xl text-white mb-4">
+        Il Nostro <span class="gt-purple">Team</span>
+      </h2>
+      <p class="text-zinc-500 max-w-xl mx-auto text-base">Persone reali dietro ogni decisione. Appassionate, competenti, sempre presenti.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+      <!--==========================================================
+          STAFF CARD 1 — FOUNDER
+          Per usare una foto reale: rimuovi il tag <i> dentro .staff-avatar
+          e inserisci: <img src="img/avatar-founder.jpg" class="w-full h-full object-cover" alt="Founder"/>
+          Modifica: nome (NomeFounder), ruolo, tag Discord (@DiscordTag)
+      ===========================================================-->
+      <div class="staff-card reveal rounded-2xl">
+        <div class="staff-avatar">
+          <!-- SOSTITUISCI CON: <img src="img/avatar-founder.jpg" class="w-full h-full object-cover" alt="Founder"/> -->
+          <i class="fas fa-crown text-yellow-400 text-2xl relative z-10"></i>
+        </div>
+        <h4 class="font-display font-bold text-white text-lg mb-1">Founder</h4>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-yellow-400 bg-yellow-400/10 border border-yellow-500/25 rounded-full px-3 py-1 mb-2">Founder &amp; Owner</span>
+        <p class="text-zinc-600 text-xs mt-1">@live_football_sgs</p>
+      </div>
+
+      <!--==========================================================
+          STAFF CARD 2 — CO-OWNER / ADMIN
+          Modifica: nome, ruolo, tag Discord, immagine avatar
+      ===========================================================-->
+      <div class="staff-card reveal delay-1 rounded-2xl">
+        <div class="staff-avatar" style="border-color:rgba(232,121,249,.45);box-shadow:0 0 0 4px rgba(232,121,249,.06),0 0 22px rgba(232,121,249,.18);">
+          <!-- SOSTITUISCI CON: <img src="img/avatar-admin.jpg" class="w-full h-full object-cover" alt="Admin"/> -->
+          <i class="fas fa-star text-fuchsia-400 text-2xl relative z-10"></i>
+        </div>
+        <h4 class="font-display font-bold text-white text-lg mb-1">Co-Owner</h4>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-fuchsia-400 bg-fuchsia-400/10 border border-fuchsia-500/25 rounded-full px-3 py-1 mb-2">Co-Owner &amp; Admin</span>
+        <p class="text-zinc-600 text-xs mt-1">@fox13_</p>
+      </div>
+
+      <!--==========================================================
+          STAFF CARD 3 — DEVELOPER
+          Modifica: nome, ruolo, tag Discord, immagine avatar
+      ===========================================================-->
+      <div class="staff-card reveal delay-2 rounded-2xl">
+        <div class="staff-avatar" style="border-color:rgba(129,140,248,.45);box-shadow:0 0 0 4px rgba(129,140,248,.06),0 0 22px rgba(129,140,248,.18);">
+          <!-- SOSTITUISCI CON: <img src="img/avatar-dev.jpg" class="w-full h-full object-cover" alt="Developer"/> -->
+          <i class="fas fa-code text-indigo-400 text-2xl relative z-10"></i>
+        </div>
+        <h4 class="font-display font-bold text-white text-lg mb-1">Developer</h4>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-400/10 border border-indigo-500/25 rounded-full px-3 py-1 mb-2">Lead Developer</span>
+        <p class="text-zinc-600 text-xs mt-1">@capitanema8</p>
+      </div>
+
+      <!--==========================================================
+          STAFF CARD 4 — MODERATORE
+          Modifica: nome, ruolo, tag Discord, immagine avatar
+      ===========================================================-->
+      <div class="staff-card reveal delay-3 rounded-2xl">
+        <div class="staff-avatar" style="border-color:rgba(52,211,153,.35);box-shadow:0 0 0 4px rgba(52,211,153,.05),0 0 22px rgba(52,211,153,.12);">
+          <!-- SOSTITUISCI CON: <img src="img/avatar-mod.jpg" class="w-full h-full object-cover" alt="Moderatore"/> -->
+          <i class="fas fa-shield-check text-emerald-400 text-2xl relative z-10"></i>
+        </div>
+        <h4 class="font-display font-bold text-white text-lg mb-1">NomeModerator</h4>
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-400/10 border border-emerald-500/25 rounded-full px-3 py-1 mb-2">Senior Moderator</span>
+        <p class="text-zinc-600 text-xs mt-1">@DiscordTag</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-6xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════════ FAQ -->
+<section id="faq" class="py-24 sm:py-32 px-4 relative overflow-hidden">
+
+  <div class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 w-[500px] h-64 opacity-10"
+       style="background: radial-gradient(ellipse, #a855f7 0%, transparent 70%); filter: blur(60px);"></div>
+
+  <div class="max-w-3xl mx-auto relative z-10">
+
+    <div class="text-center mb-14 reveal">
+      <span class="section-label"><i class="fas fa-circle-question mr-1.5"></i>Regolamento Rapido</span>
+      <h2 class="font-display font-black text-4xl sm:text-5xl text-white mb-4">
+        Domande <span class="gt-purple">Frequenti</span>
+      </h2>
+      <p class="text-zinc-500 max-w-xl mx-auto text-base">Tutto quello che devi sapere prima di entrare. Leggi, poi unisciti.</p>
+    </div>
+
+    <div class="flex flex-col gap-3">
+
+      <div class="faq-item reveal" data-faq>
+        <button class="faq-trigger" data-trigger>
+          <span class="flex items-center gap-3 text-left">
+            <i class="fas fa-masks-theater text-purple-500 w-5 text-center flex-shrink-0"></i>
+            Cos'è il Roleplay su RealRP?
+          </span>
+          <span class="faq-icon ml-4"><i class="fas fa-plus text-purple-400 text-xs"></i></span>
+        </button>
+        <div class="faq-body" data-body>
+          <p>Il Roleplay (RP) è l'interpretazione di un personaggio all'interno di un contesto narrativo condiviso. Su RealRP il tuo personaggio ha un nome, una storia, una professione e un conto in banca. Non sei tu a giocare — sei il tuo alter ego. Ogni conversazione, ogni azione, ogni scelta deve essere coerente con il tuo personaggio. Non esiste il "quarto muro": quello che succede in gioco, rimane in gioco.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal delay-1" data-faq>
+        <button class="faq-trigger" data-trigger>
+          <span class="flex items-center gap-3 text-left">
+            <i class="fas fa-door-open text-purple-500 w-5 text-center flex-shrink-0"></i>
+            Come funziona la Whitelist?
+          </span>
+          <span class="faq-icon ml-4"><i class="fas fa-plus text-purple-400 text-xs"></i></span>
+        </button>
+        <div class="faq-body" data-body>
+          <p>La whitelist è il processo che garantisce la qualità della community. Dopo aver letto il regolamento completo, dovrai aprire un <strong class="text-purple-300">ticket su Discord</strong> e sostenere un breve colloquio con uno staff member. Il colloquio non è un esame — è una chiacchierata per capire se conosci le basi del RP e sei pronto a vivere l'esperienza al meglio. I tempi di risposta sono generalmente entro 24-48 ore.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal delay-2" data-faq>
+        <button class="faq-trigger" data-trigger>
+          <span class="flex items-center gap-3 text-left">
+            <i class="fas fa-ban text-purple-500 w-5 text-center flex-shrink-0"></i>
+            Cosa sono FailRP e Powergaming?
+          </span>
+          <span class="faq-icon ml-4"><i class="fas fa-plus text-purple-400 text-xs"></i></span>
+        </button>
+        <div class="faq-body" data-body>
+          <p><strong class="text-zinc-200">FailRP</strong> significa fare azioni che il tuo personaggio non farebbe logicamente (es. ridere durante un sequestro, ignorare una pistola puntata in faccia). <strong class="text-zinc-200">Powergaming</strong> significa forzare azioni sul personaggio altrui senza dargli possibilità di reagire, oppure usare abilità non realistiche. Entrambi sono comportamenti puniti severamente, fino al ban permanente.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal delay-3" data-faq>
+        <button class="faq-trigger" data-trigger>
+          <span class="flex items-center gap-3 text-left">
+            <i class="fas fa-heart text-purple-500 w-5 text-center flex-shrink-0"></i>
+            Come funzionano le donazioni?
+          </span>
+          <span class="faq-icon ml-4"><i class="fas fa-plus text-purple-400 text-xs"></i></span>
+        </button>
+        <div class="faq-body" data-body>
+          <p>RealRP si sostiene grazie alla generosità volontaria della community. <strong class="text-zinc-200">Non esiste nessun sistema di pagamento su questo sito</strong>. Se vuoi supportare il server, apri un <strong class="text-purple-300">ticket dedicato "Donazioni" sul nostro Discord</strong>. Lo staff ti guiderà nel processo in modo trasparente. Ogni centesimo va direttamente ai costi del server.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider max-w-6xl mx-auto"></div>
+
+
+<!-- ═══════════════════════════════════════════════════ FINAL CTA -->
+<section class="py-24 sm:py-32 px-4">
+  <div class="max-w-4xl mx-auto text-center reveal">
+
+    <div class="inline-flex items-center gap-2 bg-zinc-900/80 border border-purple-900/50 rounded-full px-4 py-2 text-sm text-purple-400 font-medium mb-8 backdrop-blur-sm">
+      <i class="fas fa-users text-xs"></i> Community Seria & Accogliente
+    </div>
+
+    <h2 class="font-display font-black text-white mb-6 leading-tight" style="font-size: clamp(2.2rem, 6vw, 3.8rem);">
+      Sei pronto a <span class="gt-purple">lasciare il segno</span><br/>su Los Santos?
+    </h2>
+
+    <p class="text-zinc-500 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+      Non stiamo vendendo un gioco — ti stiamo invitando in un mondo. Un posto dove la tua storia, le tue alleanze e le tue scelte hanno peso reale.
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <!--==========================================================
+          CTA FINALE: Link invito Discord
+      ===========================================================-->
+      <a href="https://discord.gg/FF7HbtXZ7k" target="_blank" rel="noopener"
+         class="btn-primary inline-flex items-center gap-3 px-9 py-4 rounded-xl text-white font-display font-bold text-lg">
+        <i class="fab fa-discord text-xl"></i>
+        Unisciti al Discord
+      </a>
+      <!--==========================================================
+          CTA FINALE: Link ticket donazioni Discord
+      ===========================================================-->
+      <a href="https://discord.com/channels/1396149371468251236/1499343375965360178" target="_blank" rel="noopener"
+         class="btn-secondary inline-flex items-center gap-3 px-7 py-4 rounded-xl text-purple-300 font-semibold text-base">
+        <i class="fas fa-heart text-fuchsia-400"></i>
+        Supporta il Server
+      </a>
+    </div>
+
+    <p class="text-zinc-700 text-xs mt-6">
+      Le donazioni si gestiscono <strong class="text-zinc-600">esclusivamente tramite ticket su Discord</strong>. Nessun acquisto diretto su questo sito.
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ FOOTER -->
+<footer class="py-10 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+      <span class="font-display font-black text-xl tracking-widest gt-purple text-glow">REAL<span class="text-zinc-500">RP</span></span>
+      <div class="flex flex-wrap items-center justify-center gap-5 text-xs text-zinc-600">
+        <!--==========================================================
+            FOOTER: Link Discord
+        ===========================================================-->
+        <a href="https://discord.gg/FF7HbtXZ7k" target="_blank" rel="noopener" class="hover:text-zinc-400 transition-colors">Discord</a>
+        <a href="#gallery"   class="hover:text-zinc-400 transition-colors">Gallery</a>
+        <a href="#features"  class="hover:text-zinc-400 transition-colors">Caratteristiche</a>
+        <a href="#factions"  class="hover:text-zinc-400 transition-colors">Fazioni</a>
+        <a href="#team"      class="hover:text-zinc-400 transition-colors">Team</a>
+        <a href="#faq"       class="hover:text-zinc-400 transition-colors">FAQ</a>
+      </div>
+      <a href="https://discord.gg/FF7HbtXZ7k" target="_blank" rel="noopener"
+         class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500 hover:text-purple-400 hover:border-purple-800 transition-all duration-200">
+        <i class="fab fa-discord text-sm"></i>
+      </a>
+    </div>
+
+    <div class="divider mb-6"></div>
+
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-700">
+      <p>© 2025 RealRP. Tutti i diritti riservati.</p>
+      <p class="text-center text-zinc-800 max-w-md">
+        RealRP è un progetto amatoriale indipendente. Non è affiliato, approvato o sponsorizzato da
+        <strong class="text-zinc-600">Rockstar Games</strong> o <strong class="text-zinc-600">Take-Two Interactive</strong>.
+        GTA V e tutti i marchi correlati sono proprietà dei rispettivi titolari.
+      </p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════ JAVASCRIPT -->
+<script>
+  // ── HAMBURGER ─────────────────────────────────────
+  const ham = document.getElementById('hamburger');
+  const mob = document.getElementById('mobile-menu');
+  ham.addEventListener('click', () => {
+    mob.classList.toggle('open');
+    const ic = ham.querySelector('i');
+    ic.classList.toggle('fa-bars');
+    ic.classList.toggle('fa-xmark');
+  });
+  mob.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mob.classList.remove('open');
+    ham.querySelector('i').classList.add('fa-bars');
+    ham.querySelector('i').classList.remove('fa-xmark');
+  }));
+
+  // ── SCROLL REVEAL ──────────────────────────────────
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // ── FAQ ACCORDION ──────────────────────────────────
+  document.querySelectorAll('[data-faq]').forEach(item => {
+    item.querySelector('[data-trigger]').addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('[data-faq]').forEach(i => {
+        i.classList.remove('open');
+        i.querySelector('[data-body]').classList.remove('open');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        item.querySelector('[data-body]').classList.add('open');
+      }
+    });
+  });
+</script>
+</body>
+</html>
